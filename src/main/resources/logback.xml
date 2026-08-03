@@ -1,5 +1,5 @@
 <configuration>
-  <appender name="textAreaAppender" class="fun.seabird.util.TextAreaAppender">
+  <appender name="textAreaAppender" class="dev.seabird.app.TextAreaAppender">
     <!-- additional configuration options -->
   </appender>
   <root level="info">
