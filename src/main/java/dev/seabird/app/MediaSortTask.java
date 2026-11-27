@@ -24,11 +24,8 @@ import java.util.TreeSet;
 import java.util.stream.Gatherers;
 import java.util.stream.Stream;
 
-import org.apache.commons.imaging.formats.jpeg.JpegImageMetadata;
 import org.apache.commons.imaging.formats.jpeg.exif.ExifRewriter;
-import org.apache.commons.imaging.formats.tiff.TiffImageMetadata;
 import org.apache.commons.imaging.formats.tiff.constants.ExifTagConstants;
-import org.apache.commons.imaging.formats.tiff.write.TiffOutputDirectory;
 import org.apache.commons.imaging.formats.tiff.write.TiffOutputSet;
 import org.apache.commons.lang3.StringUtils;
 
@@ -102,47 +99,47 @@ public class MediaSortTask extends Task<Path> {
 	 */
 	private void parseCsvLine(EbirdCsvRow row) 
 	{
-		int duration = row.getDuration();
-		if (duration <= 0 || row.getTime() == null)
+		int duration = row.duration();
+		if (duration <= 0 || row.time() == null)
 			return;
 
-		String subId = row.getSubId();
+		String subId = row.subId();
 		checklistStatsMap.computeIfAbsent(subId, _ ->
 		{
 			var subBeginTime = row.dateTime();
 			var subEndTime = subBeginTime.plusMinutes(duration);
 
 			rangeMap.put(Range.closed(subBeginTime, subEndTime), subId);
-			return new SubStats(subBeginTime,row.getSubnat1Code(),row.getSubnat2Name(),row.getLocName());
+			return new SubStats(subBeginTime,row.subnat1Code(),row.subnat2Name(),row.locName());
 		});
 
-		var assetIds = row.getAssetIds();
+		var assetIds = row.assetIds();
 		if (!assetIds.isEmpty())
 			checklistStatsMap.get(subId).incNumAssetsUploaded(assetIds.size());			
 	}
 	
 	private static boolean changeDateTimeOrig(Path imageFile, String newDateTime) throws IOException {
-		byte[] originalImageBytes = Files.readAllBytes(imageFile);
+	    var originalImageBytes = Files.readAllBytes(imageFile);
 
-		JpegImageMetadata jpegMetadata = MediaSortUtils.jpegImageMetadata(originalImageBytes);
-		if (jpegMetadata == null)
-			return false;
+	    var jpegMetadata = MediaSortUtils.jpegImageMetadata(originalImageBytes);
+	    if (jpegMetadata == null)
+	        return false;
 
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-			TiffImageMetadata exif = jpegMetadata.getExif();
-			TiffOutputSet outputSet = exif != null ? exif.getOutputSet() : new TiffOutputSet();
-			TiffOutputDirectory exifDirectory = outputSet.getOrCreateExifDirectory();
+	    var baos = new ByteArrayOutputStream();
+	    var exif = jpegMetadata.getExif();
+	    var outputSet = exif != null ? exif.getOutputSet() : new TiffOutputSet();
+	    var exifDirectory = outputSet.getOrCreateExifDirectory();
 
-			exifDirectory.removeField(ExifTagConstants.EXIF_TAG_DATE_TIME_ORIGINAL);
-			exifDirectory.add(ExifTagConstants.EXIF_TAG_DATE_TIME_ORIGINAL, newDateTime);
+	    exifDirectory.removeField(ExifTagConstants.EXIF_TAG_DATE_TIME_ORIGINAL);
+	    exifDirectory.add(ExifTagConstants.EXIF_TAG_DATE_TIME_ORIGINAL, newDateTime);
 
-			new ExifRewriter().updateExifMetadataLossless(originalImageBytes, baos, outputSet);
+	    new ExifRewriter().updateExifMetadataLossless(originalImageBytes, baos, outputSet);
 
-			try (OutputStream os = new BufferedOutputStream(Files.newOutputStream(imageFile))) {
-				os.write(baos.toByteArray());
-			}
+	    try (var os = new BufferedOutputStream(Files.newOutputStream(imageFile))) {
+	        os.write(baos.toByteArray());
+	    }
 
-		return true;
+	    return true;
 	}
 
 	private static boolean isEligibleMediaFile(Path file) {
