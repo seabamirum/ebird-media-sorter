@@ -19,7 +19,7 @@ ebird/
     └── US-TN_Hamilton_Standifer-Gap-Marsh_S278333280/
 ```
 
-> **Back up your media first.** Files are moved, not copied, and timestamp adjustment edits your photos.
+> **NOTE:** Files are moved, not copied, and timestamp adjustments will modfiy EXIF data on your photos.
 
 ## Installation
 
