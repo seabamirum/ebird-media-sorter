@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>fun.seabird</groupId>
   <artifactId>ebird-media-sorter</artifactId>
-  <version>2.5.3</version>
+  <version>3.0.0</version>
   
   <properties>
     <java.version>25</java.version>

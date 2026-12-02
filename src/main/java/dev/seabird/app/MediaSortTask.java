@@ -85,7 +85,7 @@ public class MediaSortTask extends Task<Path> {
 	
 	private final MediaSortCmd msc;	
 	
-	private transient Process process;	
+	private volatile transient Process process;	
 	public Process currentProcess()
 	{
 		return process;
