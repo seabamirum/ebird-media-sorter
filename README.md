@@ -1,117 +1,95 @@
 # eBird Media Sorter
 
-A desktop application for birders who want to efficiently organize and upload their photos, audio, and video to eBird.
+A desktop app that organizes birders' photos, audio, and video by eBird checklist, ready for upload.
 
 ## What It Does
 
-**Automatically organize your media by date, location, and eBird checklistID:**
-- Matches your photos, audio, and video files to your eBird checklists using timestamps and locations
-- Creates organized folders by date (e.g., `2025-10-10/`)
-- Groups media into subfolders for each checklist (e.g., `2025-10-10/US-TN_Hamilton_Standifer-Gap-Marsh_S278333280`)
-- Generates a CSV index showing which checklists have matching media, making it easy to prioritize uploads
+- Matches media to your eBird checklists by timestamp
+- Sorts files into folders by date or location
+- Creates a CSV index of checklists with matching media, to help you prioritize uploads
+- Optionally adjusts JPEG timestamps (e.g., if your camera was on the wrong time zone)
+- Optionally converts `.avi`, `.mov`, and over-1GB videos to MP4 (requires ffmpeg)
+- Optionally extracts MP3 audio from videos (requires ffmpeg)
 
-**Fix common problems:**
-- Bulk adjust photo timestamps (perfect when you forget to change camera timezone while traveling)
-- Reduce video file sizes below the 1GB limit for easier uploading (requires ffmpeg)
-- Extract audio tracks from video files (requires ffmpeg)
+Example, sorted by date:
 
-## How It Works
+```
+ebird/
+└── 2025-10-10/
+    └── US-TN_Hamilton_Standifer-Gap-Marsh_S278333280/
+```
 
-1. Download your eBird data from eBird.org
-2. Point the program to your media files and eBird CSV
-3. The program matches files to checklists based on timestamps
-4. Files are organized into dated folders with checklist subfolders
-5. Review the generated index to see which checklists have media ready to upload
+> **Back up your media first.** Files are moved, not copied, and timestamp adjustment edits your photos.
 
-# Installation and Usage Guide
+## Installation
 
-## Step 1: Download Your eBird Data
+### 1. Download your eBird data
 
-1. Go to https://ebird.org/downloadMyData
-2. Download your data file after receiving the email from eBird
-3. Extract the CSV file from the downloaded ZIP archive to a location you'll remember (like your Downloads folder)
+1. Request your data at https://ebird.org/downloadMyData
+2. When eBird emails you, download the ZIP file and extract the CSV
 
-## Step 2: Install Java
+### 2. Install Java
 
-**Note:** This application uses JavaFX for its user interface. I recommend installing **Liberica JRE Full** which includes JavaFX bundled in - it's simpler than the standard Oracle Java.
+Use **Liberica JRE Full**, which includes the JavaFX interface this app needs.
 
-### Windows
+- **Windows:** run the [installer](https://download.bell-sw.com/java/25.0.2+12/bellsoft-jre25.0.2+12-windows-amd64-full.msi) with the default settings
+- **macOS (Apple silicon):** open the [DMG](https://download.bell-sw.com/java/25.0.2+12/bellsoft-jre25.0.2+12-macos-aarch64-full.dmg) and follow the prompts. For Intel Macs, choose the x86 Full JRE from the [downloads page](https://bell-sw.com/pages/downloads/#jdk-25-lts)
+- **Linux:** choose your distribution and **Full JRE** on the [downloads page](https://bell-sw.com/pages/downloads/#jdk-25-lts), then install the package
 
-1. **Download and install Liberica JRE Full:**
-   - Go to https://download.bell-sw.com/java/25.0.2+12/bellsoft-jre25.0.2+12-windows-amd64-full.msi
-   - Run the downloaded installer and follow the prompts
-   - Leave all default settings and click through to install
+To check the installation, run `java -version` in a terminal.
 
-### macOS
+### 3. Install ffmpeg (optional)
 
-1. **Download and install Liberica JRE Full:**
-   - Go to https://download.bell-sw.com/java/25.0.2+12/bellsoft-jre25.0.2+12-macos-aarch64-full.dmg
-   - Open the downloaded DMG file and drag the application to your Applications folder
-   - Follow any additional prompts to complete installation
-   - Open Terminal and verify with `java -version`
+Needed only for video conversion and audio extraction.
 
-### Linux (Ubuntu/Debian)
+- **Windows:** `winget install ffmpeg`
+- **macOS (with [Homebrew](https://brew.sh)):** `brew install ffmpeg`
+- **Ubuntu/Debian:** `sudo apt install ffmpeg`
 
-1. **Download and install Liberica JRE Full:**
-   - Go to https://bell-sw.com/pages/downloads/#jdk-25-lts
-   - Choose distribution, and select "Full JRE", open downloaded file
-   - Follow any additional prompts to complete installation
-   - Open Terminal and verify with `java -version`
+### 4. Download the app
 
-## Step 3: Download the eBird Media Sorter
+Get the latest `ebird-media-sorter-[version].jar` from the [Releases page](../../releases).
 
-1. Go to the [Releases page](../../releases) in this repository
-2. Download the latest `ebird-media-sorter-[version].jar` file
-3. Save it to an easy-to-find location like your Downloads folder
+## Usage
 
-## Step 4: Run the Program
+Open a terminal (Command Prompt on Windows), go to your Downloads folder, and run the app, replacing `[version]` with the version you downloaded:
 
-### Windows
+```
+cd Downloads
+java -jar ebird-media-sorter-[version].jar
+```
 
-1. Press `Windows Key + R` to open the Run dialog
-2. Type `cmd` and press Enter to open Command Prompt
-3. Navigate to your Downloads folder by typing: `cd %USERPROFILE%\Downloads` and pressing Enter
-4. Run the program by typing: `java -jar ebird-media-sorter-[version].jar` (replace `[version]` with the actual version number)
-5. Press Enter
+Then:
 
-### macOS
+1. Choose your media folder (subfolders are included)
+2. Choose your eBird CSV file
+3. Select any options
+4. Click **Run**, then open the results to see the checklist index
 
-1. Open Terminal (press `Command + Space`, type "Terminal", press Enter)
-2. Navigate to your Downloads folder by typing: `cd ~/Downloads` and pressing Enter
-3. Run the program by typing: `java -jar ebird-media-sorter-[version].jar` (replace `[version]` with the actual version number)
-4. Press Enter
+### Options
 
-### Linux
+| Option | Effect |
+|---|---|
+| Create Subdirectory | Puts output in an `ebird` folder inside your media folder (on by default) |
+| Create Parent Folders by Year | Adds a top level of year folders |
+| Create Subfolders by Location | Groups by state, county, and location instead of date first |
+| Generate Symbolic Links | Links to your files instead of moving them |
+| Attempt conversion | Converts incompatible or oversized videos to MP4 |
+| Extract audio | Saves video audio as MP3 |
+| EXIF Adjustment | Shifts JPEG timestamps by up to 6 hours either way |
 
-1. Open Terminal
-2. Navigate to your Downloads folder by typing: `cd ~/Downloads` and pressing Enter
-3. Run the program by typing: `java -jar ebird-media-sorter-[version].jar` (replace `[version]` with the actual version number)
-4. Press Enter
-
----
+Timestamp adjustment changes the original photos even when using symbolic links. On Windows, creating links may require Developer Mode or administrator rights.
 
 ## Troubleshooting
 
-**"java is not recognized as an internal or external command"** (Windows)
-- Java is not installed or not in your PATH. Review Step 2 above.
-
-**"command not found: java"** (macOS/Linux)
-- Java is not installed. Review Step 2 above.
-
-**"Unable to access jarfile"**
-- Make sure you're in the correct directory where you downloaded the .jar file
-- Check that the filename matches exactly (including the version number)
-
-**Need more help?**
-- Open an issue in this repository with details about your operating system and the error message you're seeing
+- **`java` is not recognized / command not found:** reopen your terminal, or review step 2
+- **Unable to access jarfile:** check that you're in the right folder and the filename matches
+- **Video or audio options fail:** run `ffmpeg -version` to check that ffmpeg is installed
+- **Anything else:** open an issue with your operating system and the full error message
 
 
 
 # Screenshots
-
-Application (Linux/Ubuntu):
-
-![Screenshot_20230207_100507](https://user-images.githubusercontent.com/3449269/217298547-d48ce8db-74fd-49e4-927f-8d10023a45bb.png)
 
 Generated CSV file:
 
