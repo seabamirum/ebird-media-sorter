@@ -152,32 +152,21 @@ public class MediaSortTask extends Task<Path> {
 	/**
 	 * Moves a file from the source path to the destination path, optionally using a symbolic link.
 	 * <p>
-	 * If the destination file already exists, the operation is aborted, an error is logged, and the
-	 * source path is returned unchanged. Depending on the configuration in {@code msc}, this method
-	 * either creates a symbolic link at the destination pointing to the source, or physically moves
-	 * the file from the source to the destination.
+	 * If the destination already exists, log a warning and leave both files unchanged.
 	 * </p>
 	 *
 	 * @param from the source path of the file to move
 	 * @param to the destination path where the file should be moved or linked
-	 * @return the path of the file after the operation: {@code from} if the move fails due to an
-	 *         existing destination, or {@code to} if the move or link creation succeeds
+	 * @return the destination path, or {@code null} if the destination already exists
 	 * @throws IOException if an I/O error occurs during the move or symbolic link creation
 	 */
 	private Path moveFile(Path from, Path to) throws IOException 
 	{
-		if (Files.exists(to)) 
-		{			
-			if (Files.size(from) != Files.size(to))
-			{
-				log.warn(to.getFileName() + " exists and likely differs. Source file unchanged.");
-				return from;
-			}
-			
-			Files.delete(from);
-			return to;
+		if (Files.exists(to)) {
+			log.warn(to + " already exists. Skipping " + from);
+			return null;
 		}
-		
+
 		if (msc.isUseSymbolicLinks())
 			return Files.createSymbolicLink(to, from);
 		
@@ -318,6 +307,7 @@ public class MediaSortTask extends Task<Path> {
 	 * @param hrsOffset    The hour offset for adjusting creation date.
 	 * @param sepYearDir   Flag indicating whether to separate files into year directories.
 	 * @param folderGroup  The folder grouping mode.
+	 * @return the destination path, or {@code null} if the file was skipped
 	 * @throws IOException If an I/O error occurs while performing the operation.
 	 */
 	private Path checkMetadataAndMove(Path file, Path outputDir, long hrsOffset,boolean sepYearDir,FolderGroup folderGroup) throws IOException {
@@ -516,7 +506,8 @@ public class MediaSortTask extends Task<Path> {
 
 	    for (Path f : eligibleFiles) {
 	        Path movedFile = checkMetadataAndMove(f, outputDir, hrsOffset, sepYearDir, msc.getFolderGroup());
-	        movedFiles.add(movedFile);
+	        if (movedFile != null)
+	            movedFiles.add(movedFile);
 
 	        final double progPer = j++ / ((double) numFiles);
 	        updateProgress(progPer, 1.0);
