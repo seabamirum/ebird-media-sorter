@@ -471,16 +471,13 @@ public class MediaSortTask extends Task<Path> {
 	        log.error("Error writing CSV!", e);
 	    }
 	    
-	    //So we don't double the counts on a second run
-	    checklistStatsMap.values().forEach(SubStats::reset);	 
-	    subIds.clear();
-	    
 	    return file;
 	}
 	
 	private void parseCsvIfNeeded() throws IOException {
 	    if (msc.getCsvFile() != null && msc.isReParseCsv()) {
 	        rangeMap.clear();
+	        checklistStatsMap.clear();
 	        EbirdCsvParser.parseCsv(msc.getCsvFile(), this::parseCsvLine, PreSort.NONE);
 	        msc.setReParseCsv(false);
 	    }
@@ -575,6 +572,11 @@ public class MediaSortTask extends Task<Path> {
 	 */
 	@Override
 	protected Path call() throws Exception {
+	    // Reset local counts even if the previous sort stopped before writing its index.
+	    if (!subIds.isEmpty()) {
+	        checklistStatsMap.values().forEach(SubStats::reset);
+	        subIds.clear();
+	    }
 	    parseCsvIfNeeded();
 
 	    Path mediaPath = msc.getMediaPath();
