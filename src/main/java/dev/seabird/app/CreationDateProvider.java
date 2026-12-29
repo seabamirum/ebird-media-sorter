@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 
 /**
  * Provides a creation date for a given media file.
@@ -26,7 +27,7 @@ public interface CreationDateProvider
      * Formatter for timezone-aware date/time strings (e.g. from video metadata),
      * following the pattern {@code EEE MMM dd HH:mm:ss zzz yyyy}.
      */
-    static final DateTimeFormatter timezoneDtf = DateTimeFormatter.ofPattern("EEE MMM dd HH:mm:ss zzz yyyy");
+    static final DateTimeFormatter timezoneDtf = DateTimeFormatter.ofPattern("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
 
     /**
      * Parses a date/time string into a {@link LocalDateTime} using the given formatter.
